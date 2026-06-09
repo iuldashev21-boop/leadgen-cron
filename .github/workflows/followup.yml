@@ -1,0 +1,18 @@
+# Ambient trigger for Anna's follow-up nudge engine.
+# The Vercel project is on Hobby (daily-only crons), so this public repo's
+# scheduled workflow pings the endpoint instead. The endpoint authenticates
+# via the CRON_SECRET repo secret; all logic and guards live server-side.
+name: followup-cron
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger follow-up scan
+        run: |
+          curl -sS --max-time 110 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://leadgen-ochre-nine.vercel.app/api/cron/followup"
